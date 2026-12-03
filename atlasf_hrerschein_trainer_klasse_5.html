@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Atlasführerschein-Trainer (Klasse 5 Gymnasium)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: [
+              'system-ui',
+              '-apple-system',
+              'BlinkMacSystemFont',
+              '"Segoe UI"',
+              'Roboto',
+              '"Helvetica Neue"',
+              'Arial',
+              'sans-serif'
+            ]
+          },
+          colors: {
+            compass: {
+              900: '#0f2942',
+              800: '#163b5c',
+              700: '#1e4e78',
+              600: '#256394',
+              100: '#e6f0f8',
+              50: '#f3f8fc'
+            },
+            lagoon: {
+              600: '#0d9488',
+              500: '#14b8a6',
+              100: '#ccfbf1',
+              50: '#f0fdfa'
+            },
+            sand: {
+              500: '#d97706',
+              400: '#f59e0b',
+              200: '#fde68a',
+              100: '#fef3c7',
+              50: '#fffbeb'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #certificate-card, #certificate-card * {
+        visibility: visible;
+      }
+      #certificate-card {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+        box-shadow: none !important;
+        border: 4px solid #0f2942 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-compass-50 text-slate-800 font-sans min-h-screen flex flex-col">
+
+  <!-- Top Header mit Kompass-Motiv, Stoppuhr und Gesamtfortschritt -->
+  <header class="bg-gradient-to-r from-compass-900 via-compass-800 to-compass-700 text-white shadow-lg sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 py-4">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <!-- Titel & Untertitel -->
+        <div class="flex items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-sand-400/20 border-2 border-sand-400 flex items-center justify-center shrink-0 shadow-inner">
+            <!-- Kompass SVG -->
+            <svg class="w-7 h-7 text-sand-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" fill="currentColor" fill-opacity="0.25"></polygon>
+              <circle cx="12" cy="12" r="1.5" fill="currentColor"></circle>
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">Atlasführerschein-Trainer (Klasse 5)</h1>
+              <span class="text-xs font-semibold uppercase tracking-wider bg-lagoon-600/90 text-white px-2.5 py-0.5 rounded-full">Sachsen • Gymnasium</span>
+            </div>
+            <p class="text-compass-100 text-sm mt-0.5">Bereit für den Geographie-Test! Lege deinen Schulatlas bereit.</p>
+          </div>
+        </div>
+
+        <!-- Stoppuhr / Sprint-Timer -->
+        <div class="flex items-center justify-between sm:justify-end gap-2 bg-compass-900/70 border border-compass-600/60 rounded-2xl px-3.5 py-2">
+          <div class="flex items-center gap-2 mr-2">
+            <svg class="w-5 h-5 text-sand-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="13" r="8"></circle>
+              <path d="M12 9v4l2.5 1.5"></path>
+              <path d="M9 2h6"></path>
+            </svg>
+            <div>
+              <div class="text-[11px] uppercase tracking-wider text-compass-100 leading-none">Sprint-Zeit</div>
+              <div id="timer-display" class="text-lg font-mono font-bold text-sand-200 leading-tight">00:00</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="timer-toggle-btn" onclick="toggleTimer()" class="px-3 py-1.5 rounded-xl bg-lagoon-600 hover:bg-lagoon-500 active:scale-95 text-white text-xs sm:text-sm font-semibold transition cursor-pointer">
+              Start
+            </button>
+            <button onclick="resetTimer()" title="Timer zurücksetzen" class="px-2.5 py-1.5 rounded-xl bg-compass-700 hover:bg-compass-600 active:scale-95 text-compass-100 text-xs sm:text-sm font-medium transition cursor-pointer">
+              Reset
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Fortschrittsbalken -->
+      <div class="mt-3.5 pt-3 border-t border-compass-700/70">
+        <div class="flex items-center justify-between text-xs text-compass-100 mb-1.5">
+          <span class="font-medium">Gesamtfortschritt der Prüfungsvorbereitung</span>
+          <span id="progress-label" class="font-bold text-sand-200">0 von 22 Aufgaben erledigt (0 %)</span>
+        </div>
+        <div class="w-full h-2.5 bg-compass-900 rounded-full overflow-hidden">
+          <div id="progress-bar" class="h-full bg-gradient-to-r from-lagoon-500 to-sand-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hauptbereich -->
+  <main class="max-w-5xl w-full mx-auto px-4 py-6 flex-1 space-y-6">
+
+    <!-- Hinweis-Banner für Eltern & Kind -->
+    <div class="bg-sand-50 border border-sand-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
+      <div class="flex items-start gap-3">
+        <div class="w-8 h-8 rounded-xl bg-sand-100 text-sand-500 flex items-center justify-center font-bold shrink-0 mt-0.5">!</div>
+        <div class="text-sm text-slate-700">
+          <span class="font-bold text-slate-900">So klappt's wie im Test:</span> Schau immer genau auf die <span class="font-semibold text-compass-800">Seitenzahl</span> <span class="underline decoration-sand-500 font-semibold">und</span> die <span class="font-semibold text-compass-800">Kartennummer</span> (z. B. <em>34.1</em> oder <em>28/2</em>). Weil jeder Schulatlas (Diercke, Haack, Seydlitz …) andere Seitenzahlen hat, kannst du deine Funde direkt auf der Karte prüfen und abhaken!
+        </div>
+      </div>
+      <button onclick="resetAllProgress()" class="self-end sm:self-center shrink-0 text-xs text-slate-500 hover:text-rose-600 underline px-2 py-1 cursor-pointer">
+        Alles zurücksetzen
+      </button>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="grid grid-cols-2 lg:grid-cols-4 gap-2.5" aria-label="Trainingsbereiche">
+      <button id="tab-btn-1" onclick="switchTab(1)" class="tab-btn flex items-center justify-between p-3.5 rounded-2xl border-2 text-left transition cursor-pointer bg-white border-compass-700 shadow-md">
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wider text-lagoon-600">Schritt 1</div>
+          <div class="font-bold text-compass-900 text-sm sm:text-base">Inhaltsverzeichnis</div>
+        </div>
+        <span id="badge-tab-1" class="text-xs font-bold px-2.5 py-1 rounded-full bg-compass-100 text-compass-800">0/5</span>
+      </button>
+
+      <button id="tab-btn-2" onclick="switchTab(2)" class="tab-btn flex items-center justify-between p-3.5 rounded-2xl border-2 text-left transition cursor-pointer bg-white/80 border-slate-200 hover:border-compass-400">
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wider text-lagoon-600">Schritt 2</div>
+          <div class="font-bold text-compass-900 text-sm sm:text-base">Register-Rallye</div>
+        </div>
+        <span id="badge-tab-2" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">0/10</span>
+      </button>
+
+      <button id="tab-btn-3" onclick="switchTab(3)" class="tab-btn flex items-center justify-between p-3.5 rounded-2xl border-2 text-left transition cursor-pointer bg-white/80 border-slate-200 hover:border-compass-400">
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wider text-lagoon-600">Schritt 3</div>
+          <div class="font-bold text-compass-900 text-sm sm:text-base">Profi-Quiz & Gitter</div>
+        </div>
+        <span id="badge-tab-3" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">0/7</span>
+      </button>
+
+      <button id="tab-btn-4" onclick="switchTab(4)" class="tab-btn flex items-center justify-between p-3.5 rounded-2xl border-2 text-left transition cursor-pointer bg-white/80 border-slate-200 hover:border-sand-400">
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wider text-sand-500">Auswertung</div>
+          <div class="font-bold text-compass-900 text-sm sm:text-base">Atlasführerschein</div>
+        </div>
+        <span id="badge-tab-4" class="text-xs font-bold px-2.5 py-1 rounded-full bg-sand-100 text-sand-600">Urkunde</span>
+      </button>
+    </nav>
+
+    <!-- ========================================================= -->
+    <!-- TAB 1: INHALTSVERZEICHNIS-SPRINT                          -->
+    <!-- ========================================================= -->
+    <section id="tab-panel-1" class="space-y-4">
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-compass-900">1. Inhaltsverzeichnis-Sprint: Karten schnell finden</h2>
+            <p class="text-sm text-slate-600 mt-0.5">Schlage ganz vorn das <strong>Inhaltsverzeichnis</strong> auf. Trage <strong>Seitenzahl</strong> und <strong>Kartennummer</strong> ein und kontrolliere die Karte im Atlas.</p>
+          </div>
+          <span class="inline-flex items-center gap-1.5 text-xs font-semibold bg-lagoon-50 text-lagoon-600 border border-lagoon-100 px-3 py-1.5 rounded-xl shrink-0">
+            5 Karten-Aufgaben
+          </span>
+        </div>
+
+        <div id="toc-list" class="divide-y divide-slate-100 mt-2">
+          <!-- Wird per JS befüllt -->
+        </div>
+      </div>
+
+      <div class="flex justify-end">
+        <button onclick="switchTab(2)" class="px-5 py-3 rounded-2xl bg-compass-800 hover:bg-compass-700 text-white font-bold text-sm shadow transition cursor-pointer">
+          Weiter zu Schritt 2: Register-Rallye →
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 2: REGISTER-RALLYE                                    -->
+    <!-- ========================================================= -->
+    <section id="tab-panel-2" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-compass-900">2. Register-Rallye: Objekte im Stichwortverzeichnis finden</h2>
+            <p class="text-sm text-slate-600 mt-0.5">Schlage hinten im <strong>Register</strong> nach: Wähle zuerst die richtige <strong>Art</strong> (wird sofort geprüft!), trage dann <strong>Seite, Kartennummer & Planquadrat</strong> ein.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button onclick="loadNextRegisterRound()" class="px-3.5 py-2 rounded-xl bg-lagoon-50 hover:bg-lagoon-100 text-lagoon-600 border border-lagoon-500/30 font-bold text-xs sm:text-sm transition cursor-pointer">
+              ↻ Neue Runde / Andere Objekte laden
+            </button>
+          </div>
+        </div>
+
+        <!-- Legende für Karten-Schriftarten -->
+        <div class="mt-4 bg-compass-50 border border-compass-100 rounded-xl p-3 text-xs text-compass-900 flex flex-wrap gap-x-5 gap-y-1.5">
+          <span class="font-bold">Merkhilfe auf der Karte:</span>
+          <span>• Städte: <strong>schwarze Schrift</strong></span>
+          <span>• Flüsse/Seen: <span class="text-sky-700 italic font-semibold">blaue, kursive Schrift</span></span>
+          <span>• Gebirge/Landschaften: <span class="text-amber-900 tracking-widest font-semibold">G E S P E R R T E</span> Schrift</span>
+        </div>
+
+        <div id="register-list" class="space-y-3.5 mt-4">
+          <!-- Wird per JS befüllt -->
+        </div>
+      </div>
+
+      <div class="flex justify-between">
+        <button onclick="switchTab(1)" class="px-4 py-3 rounded-2xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-bold text-sm transition cursor-pointer">
+          ← Zurück
+        </button>
+        <button onclick="switchTab(3)" class="px-5 py-3 rounded-2xl bg-compass-800 hover:bg-compass-700 text-white font-bold text-sm shadow transition cursor-pointer">
+          Weiter zu Schritt 3: Profi-Quiz & Gitter →
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 3: PROFI-QUIZ & PLANQUADRAT-TRAINER                   -->
+    <!-- ========================================================= -->
+    <section id="tab-panel-3" class="hidden space-y-6">
+      <!-- Teil A: 6 Quizfragen -->
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
+        <div class="pb-4 border-b border-slate-100">
+          <h2 class="text-lg sm:text-xl font-extrabold text-compass-900">3a. Profi-Quiz: Register-Abkürzungen & Karten-Tricks</h2>
+          <p class="text-sm text-slate-600 mt-0.5">Klicke die richtige Antwort an – du bekommst sofort Rückmeldung.</p>
+        </div>
+
+        <div id="quiz-list" class="space-y-5 mt-4">
+          <!-- Wird per JS befüllt -->
+        </div>
+      </div>
+
+      <!-- Teil B: Interaktiver Planquadrat-Mini-Trainer -->
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-compass-900">3b. Planquadrat-Trainer (Suchgitter A–D / 1–4)</h2>
+            <p class="text-sm text-slate-600 mt-0.5">Im Register steht z. B. <strong>C2</strong>. Finde das richtige Feld im Suchgitter!</p>
+          </div>
+          <div id="grid-status-badge" class="text-xs font-bold px-3 py-1.5 rounded-xl bg-amber-100 text-amber-800 self-start sm:self-center">
+            Aufgabe offen
+          </div>
+        </div>
+
+        <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+          <!-- Aufgaben-Box -->
+          <div class="bg-compass-50 border border-compass-100 rounded-2xl p-4 space-y-3">
+            <div class="text-xs font-bold uppercase tracking-wider text-compass-600">Aktueller Suchauftrag</div>
+            <div id="grid-prompt" class="text-base sm:text-lg font-extrabold text-compass-900">
+              Klicke im Suchgitter auf das Planquadrat <span class="px-2 py-0.5 bg-sand-200 text-compass-900 rounded-lg">C2</span>!
+            </div>
+            <p class="text-xs text-slate-600">
+              <strong>Tipp:</strong> Suche zuerst oben den Buchstaben (Spalte) und fahre dann mit dem Finger nach unten bis zur passenden Zahl (Zeile).
+            </p>
+            <div id="grid-feedback" class="text-sm font-semibold min-h-[1.5rem]"></div>
+            <div class="pt-1 flex flex-wrap gap-2">
+              <button onclick="newGridChallenge()" class="px-3.5 py-2 rounded-xl bg-compass-700 hover:bg-compass-600 text-white text-xs font-bold transition cursor-pointer">
+                Nächstes Planquadrat üben
+              </button>
+              <span class="text-xs text-slate-500 self-center">Treffer in Folge: <strong id="grid-streak" class="text-compass-900">0</strong></span>
+            </div>
+          </div>
+
+          <!-- 4x4 Suchgitter -->
+          <div class="max-w-xs w-full mx-auto select-none">
+            <div class="grid grid-cols-5 gap-1.5 text-center">
+              <!-- Kopfzeile Spalten A-D -->
+              <div class="p-2"></div>
+              <div class="p-2 font-extrabold text-compass-800 bg-compass-100 rounded-xl text-sm">A</div>
+              <div class="p-2 font-extrabold text-compass-800 bg-compass-100 rounded-xl text-sm">B</div>
+              <div class="p-2 font-extrabold text-compass-800 bg-compass-100 rounded-xl text-sm">C</div>
+              <div class="p-2 font-extrabold text-compass-800 bg-compass-100 rounded-xl text-sm">D</div>
+
+              <!-- Gitter-Zellen werden per JS erzeugt -->
+              <div id="grid-cells-container" class="contents"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-between">
+        <button onclick="switchTab(2)" class="px-4 py-3 rounded-2xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-bold text-sm transition cursor-pointer">
+          ← Zurück
+        </button>
+        <button onclick="switchTab(4)" class="px-5 py-3 rounded-2xl bg-lagoon-600 hover:bg-lagoon-500 text-white font-bold text-sm shadow transition cursor-pointer">
+          Zur Auswertung & Atlasführerschein →
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 4: AUSWERTUNG & ATLASFÜHRERSCHEIN-URKUNDE             -->
+    <!-- ========================================================= -->
+    <section id="tab-panel-4" class="hidden space-y-5">
+      <!-- Zusammenfassung -->
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
+        <h2 class="text-lg sm:text-xl font-extrabold text-compass-900">Prüfungs-Check & Auswertung</h2>
+        <p class="text-sm text-slate-600 mt-0.5">Hier siehst du deinen aktuellen Trainingsstand vor dem Geographie-Test.</p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 mt-4">
+          <div class="p-4 rounded-2xl bg-compass-50 border border-compass-100">
+            <div class="text-xs font-bold uppercase text-compass-600">1. Inhaltsverzeichnis</div>
+            <div id="summary-tab-1" class="text-2xl font-extrabold text-compass-900 mt-1">0 / 5</div>
+            <div class="text-xs text-slate-600 mt-0.5">Karten im Atlas gefunden</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-compass-50 border border-compass-100">
+            <div class="text-xs font-bold uppercase text-compass-600">2. Register-Rallye</div>
+            <div id="summary-tab-2" class="text-2xl font-extrabold text-compass-900 mt-1">0 / 10</div>
+            <div class="text-xs text-slate-600 mt-0.5">Objekte nachgeschlagen</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-compass-50 border border-compass-100">
+            <div class="text-xs font-bold uppercase text-compass-600">3. Profi-Quiz & Gitter</div>
+            <div id="summary-tab-3" class="text-2xl font-extrabold text-compass-900 mt-1">0 / 7</div>
+            <div class="text-xs text-slate-600 mt-0.5">Regeln & Planquadrate gelöst</div>
+          </div>
+        </div>
+
+        <!-- Name eingeben für die Urkunde -->
+        <div class="mt-5 pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-end gap-3 no-print">
+          <div class="flex-1">
+            <label for="student-name" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
+              Name für den Atlasführerschein eintragen:
+            </label>
+            <input id="student-name" type="text" placeholder="z. B. Emma" oninput="updateCertificate()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-compass-600 focus:ring-2 focus:ring-compass-200 outline-none text-sm font-semibold" />
+          </div>
+          <button onclick="window.print()" class="px-5 py-2.5 rounded-xl bg-compass-800 hover:bg-compass-700 text-white font-bold text-sm shadow transition cursor-pointer shrink-0">
+            Urkunde drucken / als PDF speichern
+          </button>
+        </div>
+      </div>
+
+      <!-- Urkunde / Atlasführerschein-Badge -->
+      <div id="certificate-card" class="bg-gradient-to-br from-sand-50 via-white to-compass-50 border-4 border-compass-800 rounded-3xl p-6 sm:p-8 shadow-lg relative overflow-hidden">
+        <!-- Dekorative Ecken -->
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-4 border-b-2 border-sand-400/60 pb-5">
+          <div class="flex items-center gap-4 text-center sm:text-left">
+            <div class="w-16 h-16 rounded-2xl bg-compass-900 text-sand-200 flex items-center justify-center shrink-0 shadow">
+              <svg class="w-9 h-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" fill="currentColor" fill-opacity="0.3"></polygon>
+                <circle cx="12" cy="12" r="1.5" fill="currentColor"></circle>
+              </svg>
+            </div>
+            <div>
+              <div class="text-xs font-extrabold uppercase tracking-widest text-lagoon-600">Geographie • Klasse 5 Gymnasium</div>
+              <h3 class="text-2xl sm:text-3xl font-black text-compass-900 tracking-tight">ATLASFÜHRERSCHEIN</h3>
+              <p class="text-xs sm:text-sm text-slate-600">Trainings-Nachweis für sicheres Kartenlesen & Nachschlagen</p>
+            </div>
+          </div>
+
+          <div id="cert-stamp" class="px-4 py-2 rounded-2xl border-2 border-dashed border-slate-400 text-slate-500 font-extrabold text-xs uppercase tracking-wider text-center">
+            Noch im Training
+          </div>
+        </div>
+
+        <div class="py-6 text-center space-y-2">
+          <p class="text-sm text-slate-600">Hiermit wird bestätigt, dass</p>
+          <div id="cert-display-name" class="text-2xl sm:text-3xl font-black text-compass-900 underline decoration-sand-400 decoration-4 underline-offset-4 py-1">
+            Entdeckerin / Entdecker
+          </div>
+          <p id="cert-message" class="text-sm sm:text-base text-slate-700 max-w-xl mx-auto pt-2">
+            fleißig mit dem Schulatlas trainiert hat. Schließe mindestens 16 von 22 Aufgaben ab, um das offizielle „Bestanden“-Siegel freizuschalten!
+          </p>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 bg-white/90 border border-slate-200 rounded-2xl p-4 text-center">
+          <div>
+            <div class="text-[11px] uppercase tracking-wider text-slate-500 font-bold">Erledigte Aufgaben</div>
+            <div id="cert-score" class="text-lg font-extrabold text-compass-900">0 / 22</div>
+          </div>
+          <div>
+            <div class="text-[11px] uppercase tracking-wider text-slate-500 font-bold">Trainingszeit</div>
+            <div id="cert-time" class="text-lg font-extrabold text-lagoon-600 font-mono">00:00</div>
+          </div>
+          <div class="col-span-2 sm:col-span-1">
+            <div class="text-[11px] uppercase tracking-wider text-slate-500 font-bold">Geprüfte Fähigkeiten</div>
+            <div class="text-xs font-bold text-slate-700 mt-1">Inhaltsverzeichnis • Register • Planquadrat</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Toast-Mitteilung (statt alert) -->
+  <div id="toast-box" class="fixed bottom-4 right-4 z-50 pointer-events-none opacity-0 transition-opacity duration-300">
+    <div id="toast-text" class="bg-compass-900 text-white text-sm font-semibold px-4 py-3 rounded-2xl shadow-xl border border-compass-600"></div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // DATENBASIS
+    // =========================================================================
+    const tocTasks = [
+      {
+        id: 'toc1',
+        title: 'Physische Karte von Deutschland (Übersicht)',
+        subtitle: 'Zeigt Tiefland, Mittelgebirge, Hochgebirge, Flüsse und große Städte.',
+        tip: 'Schau im Inhaltsverzeichnis unter der Hauptüberschrift „Deutschland“ ganz am Anfang. Dort steht meist als Erstes „Deutschland – Physische Übersicht“ (oder „Oberflächengestalt“).'
+      },
+      {
+        id: 'toc2',
+        title: 'Karte von Sachsen (oder Mitteldeutschland)',
+        subtitle: 'Zeigt deinen Heimatraum mit Dresden, Leipzig, Chemnitz und dem Erzgebirge.',
+        tip: 'Suche im Inhaltsverzeichnis unter „Deutschland – Regionen / Bundesländer“ nach „Sachsen“ oder „Sachsen, Sachsen-Anhalt, Thüringen“.'
+      },
+      {
+        id: 'toc3',
+        title: 'Physische Karte von Europa (Übersicht)',
+        subtitle: 'Zeigt den ganzen Kontinent Europa vom Atlantik bis zum Ural.',
+        tip: 'Blättere im Inhaltsverzeichnis zum Abschnitt „Europa“. Die erste Karte dort ist fast immer „Europa – Physische Übersicht“.'
+      },
+      {
+        id: 'toc4',
+        title: 'Physische Weltkarte (Erde – Übersicht)',
+        subtitle: 'Zeigt alle 7 Kontinente und die großen Ozeane auf einen Blick.',
+        tip: 'Schau im Inhaltsverzeichnis ganz nach hinten unter „Erde / Welt“ (manchmal steht die Weltkarte auch ganz am Anfang).'
+      },
+      {
+        id: 'toc5',
+        title: 'Thematische Karte von Deutschland (z. B. Klima, Bevölkerung oder Wirtschaft)',
+        subtitle: 'Eine Karte zu einem bestimmten Thema – nicht nur Berge und Flüsse.',
+        tip: 'Suche im Inhaltsverzeichnis unter „Deutschland“ nach Karten wie „Deutschland – Klima“, „Bevölkerungsdichte“ oder „Wirtschaft / Industrie“.'
+      }
+    ];
+
+    const registerPoolRound1 = [
+      { id: 'r1', name: 'Elbe', type: 'Fluss', tip: 'Im Register steht oft „Elbe, Fl.“. Auf der Karte als blaue Linie mit blauer, kursiver Schrift zu erkennen – fließt durch Dresden und Hamburg in die Nordsee.' },
+      { id: 'r2', name: 'Harz', type: 'Gebirge', tip: 'Im Register steht „Harz, Geb.“. Auf der Karte braun eingefärbt (Mittelgebirge) mit gesperrter Schrift – liegt in der Mitte Deutschlands (Brocken).' },
+      { id: 'r3', name: 'Zugspitze', type: 'Berg/Gipfel', tip: 'Auf der Karte durch ein kleines schwarzes Dreieck (▲) mit Höhenzahl (2962 m) ganz im Süden Deutschlands (Alpen) gekennzeichnet.' },
+      { id: 'r4', name: 'Rügen', type: 'Insel', tip: 'Im Register steht „Rügen, Ins.“. Deutschlands größte Insel liegt oben rechts in der Ostsee (Mecklenburg-Vorpommern).' },
+      { id: 'r5', name: 'Leipzig', type: 'Stadt', tip: 'Im Register ohne Zusatz oder mit „St.“. Auf der Karte als schwarzer Kreis/Punkt oder rote Stadtfläche in Nordwestsachsen.' },
+      { id: 'r6', name: 'Lüneburger Heide', type: 'Landschaft', tip: 'Im Register steht „Lüneburger Heide, Ldsch.“. Liegt im Norddeutschen Tiefland südlich von Hamburg – meist grün eingefärbt.' },
+      { id: 'r7', name: 'Schwarzwald', type: 'Gebirge', tip: 'Im Register steht „Schwarzwald, Geb.“. Braun eingefärbtes Mittelgebirge ganz im Südwesten Deutschlands (Baden-Württemberg).' },
+      { id: 'r8', name: 'Rhein', type: 'Fluss', tip: 'Im Register steht „Rhein, Fl.“. Einer der längsten Flüsse Deutschlands im Westen – fließt u. a. durch Köln und Düsseldorf.' },
+      { id: 'r9', name: 'Erzgebirge', type: 'Gebirge', tip: 'Im Register steht „Erzgebirge, Geb.“. Mittelgebirge an der Grenze zwischen Sachsen und Tschechien.' },
+      { id: 'r10', name: 'Bodensee', type: 'See', tip: 'Im Register steht „Bodensee, See“. Große blaue Wasserfläche ganz im Süden Deutschlands an der Grenze zur Schweiz und Österreich.' }
+    ];
+
+    const registerPoolRound2 = [
+      { id: 'r11', name: 'Donau', type: 'Fluss', tip: 'Im Register steht „Donau, Fl.“. Fließt im Süden Deutschlands von West nach Ost (u. a. Regensburg, Passau) Richtung Schwarzes Meer.' },
+      { id: 'r12', name: 'Alpen', type: 'Gebirge', tip: 'Im Register steht „Alpen, Geb.“. Höchstes Gebirge Mitteleuropas – auf physischen Karten dunkelbraun und weiß (Gletscher) im Süden.' },
+      { id: 'r13', name: 'Sylt', type: 'Insel', tip: 'Im Register steht „Sylt, Ins.“. Längliche Nordseeinsel ganz im Norden Deutschlands (Schleswig-Holstein).' },
+      { id: 'r14', name: 'Dresden', type: 'Stadt', tip: 'Landeshauptstadt von Sachsen an der Elbe – im Register meist fett oder unterstrichen als Hauptstadt hervorgehoben.' },
+      { id: 'r15', name: 'Thüringer Wald', type: 'Gebirge', tip: 'Im Register steht „Thüringer Wald, Geb.“. Langes, schmales Mittelgebirge in Thüringen (braune Höhenstufe).' },
+      { id: 'r16', name: 'Spreewald', type: 'Landschaft', tip: 'Im Register steht „Spreewald, Ldsch.“. Wald- und Flusslandschaft südöstlich von Berlin in Brandenburg.' },
+      { id: 'r17', name: 'Müritz', type: 'See', tip: 'Im Register steht „Müritz, See“. Größter See innerhalb Deutschlands in der Mecklenburgischen Seenplatte.' },
+      { id: 'r18', name: 'Brocken', type: 'Berg/Gipfel', tip: 'Höchster Berg im Harz (1141 m) – erkennbar am Gipfeldreieck (▲) mitten im Harz.' },
+      { id: 'r19', name: 'Main', type: 'Fluss', tip: 'Im Register steht „Main, Fl.“. Fließt durch Frankfurt am Main und mündet in den Rhein.' },
+      { id: 'r20', name: 'Usedom', type: 'Insel', tip: 'Im Register steht „Usedom, Ins.“. Ostseeinsel im Nordosten Deutschlands an der Grenze zu Polen.' }
+    ];
+
+    const quizQuestions = [
+      {
+        id: 'q1',
+        question: '1. Was bedeutet die Abkürzung „Fl.“ hinter einem Namen im Register (z. B. Elbe, Fl.)?',
+        options: ['Flughafen', 'Fluss', 'Flachland'],
+        correct: 1,
+        explanation: 'Richtig! „Fl.“ steht im Atlas-Register immer für Fluss.'
+      },
+      {
+        id: 'q2',
+        question: '2. Wofür steht die Abkürzung „Geb.“ im Register (z. B. Erzgebirge, Geb.)?',
+        options: ['Gebäude', 'Gebiet', 'Gebirge'],
+        correct: 2,
+        explanation: 'Genau! „Geb.“ ist die Abkürzung für Gebirge.'
+      },
+      {
+        id: 'q3',
+        question: '3. Was bedeutet die Abkürzung „Ldsch.“ im Register (z. B. Lüneburger Heide, Ldsch.)?',
+        options: ['Landschaft', 'Landeshauptstadt', 'Landstraße'],
+        correct: 0,
+        explanation: 'Super! „Ldsch.“ steht für Landschaft.'
+      },
+      {
+        id: 'q4',
+        question: '4. Was bedeutet die Abkürzung „Ins.“ im Register (z. B. Rügen, Ins.)?',
+        options: ['Insel', 'Innenstadt', 'Industriegebiet'],
+        correct: 0,
+        explanation: 'Richtig! „Ins.“ steht für Insel.'
+      },
+      {
+        id: 'q5',
+        question: '5. Warum ist im Register manchmal eine Seitenzahl FETT gedruckt (z. B. 34, 42, 58)?',
+        options: [
+          'Weil diese Seite im Atlas besonders dickes Papier hat.',
+          'Das ist die Haupt- oder Übersichtskarte, auf der das Objekt am besten und vollständigsten gezeigt wird.',
+          'Weil dort ein Fehler auf der Karte ist.'
+        ],
+        correct: 1,
+        explanation: 'Perfekt! Die fettgedruckte Seitenzahl führt dich direkt zur wichtigsten Karte (Hauptkarte) für diesen Ort.'
+      },
+      {
+        id: 'q6',
+        question: '6. Auf einer Atlasseite sind oben und unten zwei verschiedene Karten. Wo findest du die Kartennummer?',
+        options: [
+          'Direkt beim Kartentitel der jeweiligen Einzelkarte (z. B. 34.1 oder 28/2).',
+          'Immer nur hinten im Inhaltsverzeichnis.',
+          'Gar nicht – man schreibt einfach beide Seitenzahlen auf.'
+        ],
+        correct: 0,
+        explanation: 'Genau! Jede Karte hat oben oder seitlich bei ihrem Titel eine eigene Kartennummer – die im Test immer mit dazugehört!'
+      }
+    ];
+
+    const gridTargets = ['A1', 'A3', 'B2', 'B4', 'C1', 'C2', 'C4', 'D2', 'D3'];
+    const gridIcons = {
+      'A2': '⛰️',
+      'B3': '🏙️',
+      'C2': '🌊',
+      'D1': '🏝️',
+      'A4': '🌲',
+      'C4': '🏔️',
+      'B1': '🏛️',
+      'D4': '⛵'
+    };
+
+    // =========================================================================
+    // ZUSTAND (STATE)
+    // =========================================================================
+    let currentRound = 1;
+    let activeRegisterPool = [...registerPoolRound1];
+
+    const state = {
+      toc: {},       // { toc1: { page: '', card: '', done: false } }
+      reg: {},       // { r1: { type: '', page: '', card: '', grid: '', done: false } }
+      quiz: {},      // { q1: selectedIndex }
+      gridSolved: false,
+      gridTarget: 'C2',
+      gridStreak: 0,
+      timerSeconds: 0,
+      timerRunning: false
+    };
+
+    let timerInterval = null;
+
+    // =========================================================================
+    // INITIALISIERUNG
+    // =========================================================================
+    function init() {
+      tocTasks.forEach(t => {
+        state.toc[t.id] = { page: '', card: '', done: false };
+      });
+      activeRegisterPool.forEach(r => {
+        state.reg[r.id] = { type: '', page: '', card: '', grid: '', done: false };
+      });
+
+      renderTocTasks();
+      renderRegisterTasks();
+      renderQuizQuestions();
+      renderGridBoard();
+      updateAllProgress();
+    }
+
+    // =========================================================================
+    // TIMER-LOGIK
+    // =========================================================================
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function toggleTimer() {
+      const btn = document.getElementById('timer-toggle-btn');
+      if (state.timerRunning) {
+        clearInterval(timerInterval);
+        state.timerRunning = false;
+        btn.textContent = 'Weiter';
+        btn.classList.remove('bg-amber-500', 'hover:bg-amber-400');
+        btn.classList.add('bg-lagoon-600', 'hover:bg-lagoon-500');
+      } else {
+        state.timerRunning = true;
+        btn.textContent = 'Pause';
+        btn.classList.remove('bg-lagoon-600', 'hover:bg-lagoon-500');
+        btn.classList.add('bg-amber-500', 'hover:bg-amber-400');
+        timerInterval = setInterval(() => {
+          state.timerSeconds++;
+          const formatted = formatTime(state.timerSeconds);
+          document.getElementById('timer-display').textContent = formatted;
+          document.getElementById('cert-time').textContent = formatted;
+        }, 1000);
+      }
+    }
+
+    function resetTimer() {
+      clearInterval(timerInterval);
+      state.timerRunning = false;
+      state.timerSeconds = 0;
+      document.getElementById('timer-display').textContent = '00:00';
+      document.getElementById('cert-time').textContent = '00:00';
+      const btn = document.getElementById('timer-toggle-btn');
+      btn.textContent = 'Start';
+      btn.classList.remove('bg-amber-500', 'hover:bg-amber-400');
+      btn.classList.add('bg-lagoon-600', 'hover:bg-lagoon-500');
+    }
+
+    // =========================================================================
+    // TAB-WECHSEL
+    // =========================================================================
+    function switchTab(tabNum) {
+      for (let i = 1; i <= 4; i++) {
+        const panel = document.getElementById(`tab-panel-${i}`);
+        const btn = document.getElementById(`tab-btn-${i}`);
+        if (i === tabNum) {
+          panel.classList.remove('hidden');
+          btn.classList.remove('bg-white/80', 'border-slate-200');
+          btn.classList.add('bg-white', 'border-compass-700', 'shadow-md');
+        } else {
+          panel.classList.add('hidden');
+          btn.classList.remove('bg-white', 'border-compass-700', 'shadow-md');
+          btn.classList.add('bg-white/80', 'border-slate-200');
+        }
+      }
+      if (tabNum === 4) {
+        updateCertificate();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // TAB 1: INHALTSVERZEICHNIS-SPRINT RENDERN & LOGIK
+    // =========================================================================
+    function renderTocTasks() {
+      const container = document.getElementById('toc-list');
+      container.innerHTML = tocTasks.map((task, idx) => {
+        const item = state.toc[task.id];
+        return `
+          <div class="py-4 transition rounded-xl ${item.done ? 'bg-lagoon-50/60 px-3 my-1' : ''}">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div class="space-y-1 flex-1">
+                <div class="flex items-center gap-2">
+                  <span class="w-6 h-6 rounded-full ${item.done ? 'bg-lagoon-600 text-white' : 'bg-compass-100 text-compass-800'} text-xs font-extrabold flex items-center justify-center shrink-0">
+                    ${item.done ? '✓' : idx + 1}
+                  </span>
+                  <h3 class="font-bold text-slate-900 text-sm sm:text-base">${task.title}</h3>
+                </div>
+                <p class="text-xs text-slate-500 pl-8">${task.subtitle}</p>
+                <div class="pl-8 pt-1">
+                  <button type="button" onclick="toggleHint('hint-${task.id}')" class="text-xs font-semibold text-compass-600 hover:text-compass-800 underline cursor-pointer">
+                    Such-Hilfe anzeigen
+                  </button>
+                  <div id="hint-${task.id}" class="hidden mt-1.5 text-xs bg-compass-50 text-compass-900 border border-compass-100 rounded-xl p-2.5">
+                    💡 ${task.tip}
+                  </div>
+                </div>
+              </div>
+
+              <!-- Eingaben & Eltern-/Selbstkontrolle -->
+              <div class="pl-8 lg:pl-0 flex flex-wrap items-center gap-2.5">
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-500 uppercase">Seitenzahl</label>
+                  <input type="text" value="${item.page}" placeholder="z. B. 34"
+                    oninput="updateTocField('${task.id}', 'page', this.value)"
+                    class="w-24 px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold text-center focus:border-compass-600 outline-none bg-white" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-500 uppercase">Karten-Nr.</label>
+                  <input type="text" value="${item.card}" placeholder="z. B. 34.1"
+                    oninput="updateTocField('${task.id}', 'card', this.value)"
+                    class="w-24 px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold text-center focus:border-compass-600 outline-none bg-white" />
+                </div>
+                <div class="pt-4">
+                  <button type="button" onclick="toggleTocDone('${task.id}')"
+                    class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition cursor-pointer ${
+                      item.done
+                        ? 'bg-lagoon-600 text-white border-lagoon-600 shadow-sm'
+                        : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-300'
+                    }">
+                    ${item.done ? '✓ Auf Karte geprüft' : 'Abhaken / Geprüft'}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateTocField(id, field, val) {
+      state.toc[id][field] = val;
+    }
+
+    function toggleTocDone(id) {
+      const item = state.toc[id];
+      if (!item.done && (!item.page.trim() || !item.card.trim())) {
+        showToast('Trage bitte zuerst Seitenzahl UND Kartennummer ein!');
+        return;
+      }
+      item.done = !item.done;
+      renderTocTasks();
+      updateAllProgress();
+    }
+
+    // =========================================================================
+    // TAB 2: REGISTER-RALLYE RENDERN & LOGIK
+    // =========================================================================
+    function renderRegisterTasks() {
+      const container = document.getElementById('register-list');
+      const artOptions = ['Fluss', 'Gebirge', 'Berg/Gipfel', 'Insel', 'Stadt', 'Landschaft', 'See'];
+
+      container.innerHTML = activeRegisterPool.map((obj, idx) => {
+        const item = state.reg[obj.id] || { type: '', page: '', card: '', grid: '', done: false };
+        state.reg[obj.id] = item;
+
+        const isTypeCorrect = item.type === obj.type;
+        const hasTypeSelected = item.type !== '';
+
+        let selectStyle = 'border-slate-300 bg-white text-slate-800';
+        if (hasTypeSelected) {
+          selectStyle = isTypeCorrect
+            ? 'border-lagoon-600 bg-lagoon-50 text-lagoon-600'
+            : 'border-rose-500 bg-rose-50 text-rose-700';
+        }
+
+        return `
+          <div class="p-4 rounded-2xl border transition ${
+            item.done ? 'bg-lagoon-50/60 border-lagoon-500/40' : 'bg-slate-50/70 border-slate-200'
+          }">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
+              <!-- Objektname & Tipp -->
+              <div class="min-w-[190px]">
+                <div class="flex items-center gap-2">
+                  <span class="w-6 h-6 rounded-full ${item.done ? 'bg-lagoon-600 text-white' : 'bg-compass-800 text-white'} text-xs font-extrabold flex items-center justify-center shrink-0">
+                    ${item.done ? '✓' : idx + 1}
+                  </span>
+                  <span class="text-base sm:text-lg font-extrabold text-compass-900">${obj.name}</span>
+                </div>
+                <div class="pl-8 mt-1">
+                  <button type="button" onclick="toggleHint('hint-${obj.id}')" class="text-xs font-semibold text-compass-600 hover:text-compass-800 underline cursor-pointer">
+                    Such-Tipp
+                  </button>
+                  <div id="hint-${obj.id}" class="hidden mt-1.5 text-xs bg-white text-slate-700 border border-slate-200 rounded-xl p-2.5 shadow-sm">
+                    🧭 ${obj.tip}
+                  </div>
+                </div>
+              </div>
+
+              <!-- Eingabefelder -->
+              <div class="pl-8 lg:pl-0 grid grid-cols-2 sm:grid-cols-5 gap-2 items-end flex-1">
+                <!-- Art Dropdown -->
+                <div class="col-span-2 sm:col-span-1">
+                  <label class="block text-[11px] font-bold text-slate-500 uppercase">
+                    Art ${hasTypeSelected ? (isTypeCorrect ? '✓' : '✗') : ''}
+                  </label>
+                  <select onchange="updateRegType('${obj.id}', this.value)"
+                    class="w-full px-2.5 py-2 rounded-xl border-2 text-xs sm:text-sm font-bold outline-none cursor-pointer ${selectStyle}">
+                    <option value="">Wählen…</option>
+                    ${artOptions.map(opt => `<option value="${opt}" ${item.type === opt ? 'selected' : ''}>${opt}</option>`).join('')}
+                  </select>
+                </div>
+
+                <!-- Seitenzahl -->
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-500 uppercase">Seite</label>
+                  <input type="text" value="${item.page}" placeholder="z. B. 42"
+                    oninput="updateRegField('${obj.id}', 'page', this.value)"
+                    class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-sm font-bold text-center focus:border-compass-600 outline-none" />
+                </div>
+
+                <!-- Kartennummer -->
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-500 uppercase">Karten-Nr.</label>
+                  <input type="text" value="${item.card}" placeholder="z. B. 42.1"
+                    oninput="updateRegField('${obj.id}', 'card', this.value)"
+                    class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-sm font-bold text-center focus:border-compass-600 outline-none" />
+                </div>
+
+                <!-- Planquadrat -->
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-500 uppercase">Planquadrat</label>
+                  <input type="text" value="${item.grid}" placeholder="z. B. C3"
+                    oninput="updateRegField('${obj.id}', 'grid', this.value)"
+                    class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-sm font-bold text-center uppercase focus:border-compass-600 outline-none" />
+                </div>
+
+                <!-- Kontroll-Button -->
+                <div class="col-span-2 sm:col-span-1">
+                  <button type="button" onclick="toggleRegDone('${obj.id}')"
+                    class="w-full px-3 py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${
+                      item.done
+                        ? 'bg-lagoon-600 text-white border-lagoon-600'
+                        : 'bg-white hover:bg-slate-100 text-slate-700 border-slate-300'
+                    }">
+                    ${item.done ? '✓ Kontrolliert' : 'Abhaken'}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateRegType(id, val) {
+      state.reg[id].type = val;
+      const target = activeRegisterPool.find(x => x.id === id);
+      if (val && target && val !== target.type) {
+        showToast(`Fast! Schau noch einmal genau, was „${target.name}“ ist.`);
+      }
+      renderRegisterTasks();
+    }
+
+    function updateRegField(id, field, val) {
+      state.reg[id][field] = val;
+    }
+
+    function toggleRegDone(id) {
+      const item = state.reg[id];
+      const target = activeRegisterPool.find(x => x.id === id);
+      if (!item.done) {
+        if (item.type !== target.type) {
+          showToast('Wähle zuerst links die richtige Art (z. B. Fluss oder Gebirge) aus!');
+          return;
+        }
+        if (!item.page.trim() || !item.card.trim()) {
+          showToast('Trage bitte Seitenzahl und Kartennummer ein, bevor du abhakst!');
+          return;
+        }
+      }
+      item.done = !item.done;
+      renderRegisterTasks();
+      updateAllProgress();
+    }
+
+    function loadNextRegisterRound() {
+      if (currentRound === 1) {
+        currentRound = 2;
+        activeRegisterPool = [...registerPoolRound2];
+        showToast('Runde 2 geladen: 10 neue geographische Objekte!');
+      } else {
+        currentRound = 1;
+        activeRegisterPool = [...registerPoolRound1];
+        showToast('Runde 1 wieder geladen!');
+      }
+      renderRegisterTasks();
+      updateAllProgress();
+    }
+
+    // =========================================================================
+    // TAB 3: PROFI-QUIZ & PLANQUADRAT-TRAINER
+    // =========================================================================
+    function renderQuizQuestions() {
+      const container = document.getElementById('quiz-list');
+      container.innerHTML = quizQuestions.map(q => {
+        const chosen = state.quiz[q.id];
+        const answered = chosen !== undefined;
+
+        return `
+          <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/60 space-y-3">
+            <div class="font-bold text-slate-900 text-sm sm:text-base">${q.question}</div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              ${q.options.map((opt, idx) => {
+                let btnClass = 'bg-white hover:bg-compass-50 border-slate-300 text-slate-800';
+                if (answered) {
+                  if (idx === q.correct) {
+                    btnClass = 'bg-lagoon-600 border-lagoon-600 text-white shadow-sm';
+                  } else if (idx === chosen) {
+                    btnClass = 'bg-rose-100 border-rose-500 text-rose-800';
+                  } else {
+                    btnClass = 'bg-white border-slate-200 text-slate-400';
+                  }
+                }
+                return `
+                  <button type="button" onclick="answerQuiz('${q.id}', ${idx})"
+                    class="p-3 rounded-xl border-2 text-left text-xs sm:text-sm font-semibold transition cursor-pointer ${btnClass}">
+                    ${opt}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+            ${answered ? `
+              <div class="text-xs font-semibold px-3 py-2 rounded-xl ${
+                chosen === q.correct ? 'bg-lagoon-50 text-lagoon-600 border border-lagoon-100' : 'bg-rose-50 text-rose-700 border border-rose-200'
+              }">
+                ${chosen === q.correct ? '✓ ' + q.explanation : '✗ Nicht ganz – schau auf das grün markierte Feld!'}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function answerQuiz(qId, optionIdx) {
+      state.quiz[qId] = optionIdx;
+      renderQuizQuestions();
+      updateAllProgress();
+    }
+
+    function renderGridBoard() {
+      const container = document.getElementById('grid-cells-container');
+      const cols = ['A', 'B', 'C', 'D'];
+      let html = '';
+
+      for (let row = 1; row <= 4; row++) {
+        // Zeilenbeschriftung links
+        html += `<div class="p-2 font-extrabold text-compass-800 bg-compass-100 rounded-xl text-sm flex items-center justify-center">${row}</div>`;
+        for (let c = 0; c < cols.length; c++) {
+          const coord = `${cols[c]}${row}`;
+          const icon = gridIcons[coord] || '';
+          html += `
+            <button type="button" id="cell-${coord}" onclick="checkGridCell('${coord}')"
+              class="aspect-square rounded-xl border-2 border-slate-200 bg-sand-50/60 hover:bg-compass-100 hover:border-compass-400 flex flex-col items-center justify-center transition cursor-pointer">
+              <span class="text-base sm:text-lg leading-none">${icon}</span>
+              <span class="text-[10px] text-slate-400 font-bold mt-1">•</span>
+            </button>
+          `;
+        }
+      }
+      container.innerHTML = html;
+    }
+
+    function checkGridCell(coord) {
+      const feedback = document.getElementById('grid-feedback');
+      const cell = document.getElementById(`cell-${coord}`);
+
+      if (coord === state.gridTarget) {
+        state.gridSolved = true;
+        state.gridStreak++;
+        document.getElementById('grid-streak').textContent = state.gridStreak;
+        const badge = document.getElementById('grid-status-badge');
+        badge.textContent = '✓ Gelöst';
+        badge.className = 'text-xs font-bold px-3 py-1.5 rounded-xl bg-lagoon-100 text-lagoon-600 self-start sm:self-center';
+
+        cell.classList.remove('bg-sand-50/60', 'border-slate-200');
+        cell.classList.add('bg-lagoon-500', 'border-lagoon-600', 'text-white');
+        feedback.textContent = `✓ Volltreffer! Das ist genau das Planquadrat ${coord}.`;
+        feedback.className = 'text-sm font-bold text-lagoon-600 min-h-[1.5rem]';
+        updateAllProgress();
+      } else {
+        state.gridStreak = 0;
+        document.getElementById('grid-streak').textContent = '0';
+        cell.classList.add('bg-rose-100', 'border-rose-400');
+        setTimeout(() => {
+          cell.classList.remove('bg-rose-100', 'border-rose-400');
+        }, 600);
+        feedback.textContent = `✗ Das war ${coord}. Gesucht ist Spalte ${state.gridTarget[0]}, Zeile ${state.gridTarget[1]}!`;
+        feedback.className = 'text-sm font-bold text-rose-600 min-h-[1.5rem]';
+      }
+    }
+
+    function newGridChallenge() {
+      const others = gridTargets.filter(t => t !== state.gridTarget);
+      state.gridTarget = others[Math.floor(Math.random() * others.length)];
+      document.getElementById('grid-prompt').innerHTML =
+        `Klicke im Suchgitter auf das Planquadrat <span class="px-2 py-0.5 bg-sand-200 text-compass-900 rounded-lg">${state.gridTarget}</span>!`;
+      document.getElementById('grid-feedback').textContent = '';
+      renderGridBoard();
+    }
+
+    // =========================================================================
+    // FORTSCHRITT & URKUNDE AKTUALISIEREN
+    // =========================================================================
+    function updateAllProgress() {
+      const tocDone = tocTasks.filter(t => state.toc[t.id].done).length;
+      const regDone = activeRegisterPool.filter(r => state.reg[r.id] && state.reg[r.id].done).length;
+      const quizDone = quizQuestions.filter(q => state.quiz[q.id] === q.correct).length;
+      const gridDone = state.gridSolved ? 1 : 0;
+
+      const tab3Done = quizDone + gridDone;
+      const totalDone = tocDone + regDone + tab3Done;
+      const totalMax = 5 + activeRegisterPool.length + 7; // 22
+      const percent = Math.round((totalDone / totalMax) * 100);
+
+      // Header-Balken
+      document.getElementById('progress-label').textContent = `${totalDone} von ${totalMax} Aufgaben erledigt (${percent} %)`;
+      document.getElementById('progress-bar').style.width = `${percent}%`;
+
+      // Tab-Badges
+      document.getElementById('badge-tab-1').textContent = `${tocDone}/5`;
+      document.getElementById('badge-tab-2').textContent = `${regDone}/${activeRegisterPool.length}`;
+      document.getElementById('badge-tab-3').textContent = `${tab3Done}/7`;
+
+      // Auswertungs-Kacheln
+      document.getElementById('summary-tab-1').textContent = `${tocDone} / 5`;
+      document.getElementById('summary-tab-2').textContent = `${regDone} / ${activeRegisterPool.length}`;
+      document.getElementById('summary-tab-3').textContent = `${tab3Done} / 7`;
+
+      updateCertificate(totalDone, totalMax);
+    }
+
+    function updateCertificate(totalDoneArg, totalMaxArg) {
+      const tocDone = tocTasks.filter(t => state.toc[t.id].done).length;
+      const regDone = activeRegisterPool.filter(r => state.reg[r.id] && state.reg[r.id].done).length;
+      const quizDone = quizQuestions.filter(q => state.quiz[q.id] === q.correct).length;
+      const totalDone = totalDoneArg !== undefined ? totalDoneArg : tocDone + regDone + quizDone + (state.gridSolved ? 1 : 0);
+      const totalMax = totalMaxArg !== undefined ? totalMaxArg : 22;
+
+      const nameVal = document.getElementById('student-name').value.trim();
+      document.getElementById('cert-display-name').textContent = nameVal || 'Entdeckerin / Entdecker';
+      document.getElementById('cert-score').textContent = `${totalDone} / ${totalMax}`;
+      document.getElementById('cert-time').textContent = formatTime(state.timerSeconds);
+
+      const stamp = document.getElementById('cert-stamp');
+      const msg = document.getElementById('cert-message');
+
+      if (totalDone >= 16) {
+        stamp.textContent = '★ BESTANDEN ★';
+        stamp.className = 'px-4 py-2 rounded-2xl border-2 border-lagoon-600 bg-lagoon-600 text-white font-black text-xs sm:text-sm uppercase tracking-wider text-center shadow';
+        msg.textContent = 'hat alle wichtigen Grundlagen des Atlasführerscheins (Inhaltsverzeichnis, Register, Kartennummern und Planquadrate) erfolgreich gemeistert und ist bestens für den Geographie-Test vorbereitet!';
+      } else {
+        stamp.textContent = 'Noch im Training';
+        stamp.className = 'px-4 py-2 rounded-2xl border-2 border-dashed border-slate-400 text-slate-500 font-extrabold text-xs uppercase tracking-wider text-center';
+        msg.textContent = `fleißig mit dem Schulatlas trainiert hat (${totalDone} von ${totalMax} Aufgaben erledigt). Schließe mindestens 16 Aufgaben ab, um das offizielle „Bestanden“-Siegel freizuschalten!`;
+      }
+    }
+
+    // =========================================================================
+    // HILFSFUNKTIONEN
+    // =========================================================================
+    function toggleHint(elId) {
+      const el = document.getElementById(elId);
+      if (el) el.classList.toggle('hidden');
+    }
+
+    let toastTimeout = null;
+    function showToast(message) {
+      const box = document.getElementById('toast-box');
+      const text = document.getElementById('toast-text');
+      text.textContent = message;
+      box.classList.remove('opacity-0');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        box.classList.add('opacity-0');
+      }, 2800);
+    }
+
+    function resetAllProgress() {
+      tocTasks.forEach(t => {
+        state.toc[t.id] = { page: '', card: '', done: false };
+      });
+      Object.keys(state.reg).forEach(k => {
+        state.reg[k] = { type: '', page: '', card: '', grid: '', done: false };
+      });
+      state.quiz = {};
+      state.gridSolved = false;
+      state.gridStreak = 0;
+      document.getElementById('grid-streak').textContent = '0';
+      document.getElementById('grid-status-badge').textContent = 'Aufgabe offen';
+      document.getElementById('grid-status-badge').className = 'text-xs font-bold px-3 py-1.5 rounded-xl bg-amber-100 text-amber-800 self-start sm:self-center';
+
+      resetTimer();
+      renderTocTasks();
+      renderRegisterTasks();
+      renderQuizQuestions();
+      renderGridBoard();
+      updateAllProgress();
+      showToast('Alle Eingaben wurden zurückgesetzt.');
+    }
+
+    window.onload = init;
+  </script>
+</body>
+</html>
